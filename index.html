@@ -136,6 +136,116 @@ We're trying to make was so grateful at the first country</div></div>
 (function(){
 "use strict";
 var lib = window.AmberLib;
+var meta_ref = null;
+var chatbox = document.getElementById("chatbox");
+var q = document.getElementById("q"), send = document.getElementById("send");
+var pbar = document.getElementById("pbar"), loadline = document.getElementById("loadline");
+var chips = document.getElementById("chips"), speedline = document.getElementById("speedline");
+var engine = null, tok = null, busy = false;
+var FACTS = "Things Amber remembers: Amber is Kaiser's own small language model, built from scratch and trained continuously. | Amber improves every training cycle. | Amber is the core of Kaiser's Jarvis AEOS system. | Amber was built in Kansas City in December 2026.\n\n";
+var history = []; // {role, text}
+
+function scrollDown(){ chatbox.scrollTop = chatbox.scrollHeight; }
+function addMsg(cls, tag, text){
+  var d = document.createElement("div");
+  d.className = "msg " + cls;
+  if (tag) { var t = document.createElement("span"); t.className = "tag"; t.textContent = tag; d.appendChild(t); d.appendChild(document.createElement("br")); }
+  d.appendChild(document.createTextNode(text));
+  chatbox.appendChild(d); scrollDown();
+  return d;
+}
+Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(c){
+  c.addEventListener("click", function(){ q.value = c.textContent; doSend(); });
+});
+Array.prototype.forEach.call(document.querySelectorAll(".ask"), function(btn){
+  btn.addEventListener("click", function(){
+    var ans = document.getElementById("a" + btn.dataset.i);
+    var open = ans.classList.toggle("open");
+    btn.querySelector(".pm").textContent = open ? "\u2212" : "+";
+  });
+});
+q.addEventListener("keydown", function(e){
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); doSend(); }
+});
+send.addEventListener("click", doSend);
+
+function buildPrompt(userText){
+  var mem = FACTS;
+  var hist = history.slice(-4);
+  var histText = "";
+  for (var i = 0; i < hist.length; i++) histText += (hist[i].role === "you" ? "User: " + hist[i].text + "\n" : "Amber: " + hist[i].text + "\n");
+  var prompt = mem + histText + "User: " + userText + "\nAmber:";
+  var ids = tok.encode(prompt);
+  if (ids.length > 190) ids = ids.slice(ids.length - 190);
+  return ids;
+}
+function doSend(){
+  if (busy || !engine) return;
+  var text = q.value.trim();
+  if (!text) return;
+  q.value = ""; busy = true; send.disabled = true;
+  addMsg("you", null, text);
+  var thinking = addMsg("thinking", null, "Amber is thinking…");
+  var ids = buildPrompt(text);
+  var t0 = performance.now(), n = 0;
+  engine.reset();
+  var node = null;
+  var reply = engine.generate(tok, ids, 60, 0.85, function(streamed){
+    var shown = streamed.trim();
+    if (shown !== node && shown.length) {
+      if (!node) { thinking.remove(); node = ""; node = addMsg("amber", "amber", shown); }
+      else { node.textContent = shown; scrollDown(); }
+      n++;
+    }
+  }, ["User:", "\n\n\n"]);
+  var ms = performance.now() - t0;
+  var clean = reply.trim() || "(Amber went quiet — try again)";
+  if (node) node.textContent = clean; else { thinking.remove(); addMsg("amber", "amber", clean); }
+  speedline.textContent = n + " tokens generated in " + (ms / 1000).toFixed(1) + "s";
+  history.push({ role: "you", text: text }); history.push({ role: "amber", text: clean });
+  busy = false; send.disabled = false; q.focus();
+}
+
+// load weights with progress
+fetch("amber.weights.index.json").then(function(r){ return r.json(); }).then(function(meta){
+  meta_ref = meta;
+  return Promise.all([
+    fetch("amber.tokenizer.json").then(function(r){ return r.json(); }),
+    fetch("amber.weights.bin").then(function(r){
+      var total = 21305344;
+      var reader = r.body.getReader(), chunks = [], got = 0;
+      function pump(){
+        return reader.read().then(function(res){
+          if (res.done) return chunks;
+          chunks.push(res.value); got += res.value.length;
+          pbar.style.width = Math.min(100, got / total * 100).toFixed(1) + "%";
+          loadline.textContent = "loading Amber\u2019s brain\u2026 " + (got / 1048576).toFixed(1) + " MB / " + (total / 1048576).toFixed(1) + " MB";
+          return pump();
+        });
+      }
+      return pump().then(function(chunks){
+        var all = new Uint8Array(got), off = 0;
+        for (var i = 0; i < chunks.length; i++) { all.set(chunks[i], off); off += chunks[i].length; }
+        return new Float32Array(all.buffer);
+      });
+    })
+  ]);
+}).then(function(res){
+  tok = new lib.Tokenizer(res[0]);
+  engine = new lib.AmberEngine(meta_ref.cfg, res[1], meta_ref.order);
+  pbar.style.width = "100%";
+  loadline.textContent = "Amber is live and thinking on your device. Ask anything.";
+  q.disabled = false; send.disabled = false; chips.style.display = "flex";
+}).catch(function(e){
+  loadline.textContent = "Amber could not load (" + e.message + "). Refresh and try again.";
+});
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var lib = window.AmberLib;
+var meta_ref = null;
 var chatbox = document.getElementById("chatbox");
 var q = document.getElementById("q"), send = document.getElementById("send");
 var pbar = document.getElementById("pbar"), loadline = document.getElementById("loadline");
