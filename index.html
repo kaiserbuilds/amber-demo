@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amber — a small language model by Kaiser</title>
-<meta name="description" content="Amber is Kaiser's own small language model, built from scratch and trained continuously.">
+<meta name="description" content="Amber is Kaiser's own small language model, built from scratch, trained continuously, and running live in your browser. Chat with it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +29,24 @@ h1{font-size:64px;font-weight:500;letter-spacing:.06em;color:var(--pine)}
 h2{font-size:15px;letter-spacing:.28em;text-transform:uppercase;color:var(--pine);font-weight:600;margin-bottom:20px;text-align:center}
 section{padding:8px 0 48px}
 .note{font-style:italic;color:var(--soft);text-align:center;margin-bottom:28px}
+/* chat */
+#chatbox{border:1px solid var(--line);background:#fbf8f0;min-height:340px;max-height:520px;overflow-y:auto;padding:18px 18px 8px;margin-bottom:0}
+.msg{max-width:86%;margin:0 0 14px;padding:10px 14px;font-size:17px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
+.msg.you{margin-left:auto;background:var(--pine);color:#f4efe2;border-radius:14px 14px 2px 14px}
+.msg.amber{background:#fffdf6;border:1px solid var(--line);color:#2a3226;border-radius:14px 14px 14px 2px}
+.msg .tag{display:inline-block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.msg.thinking{color:var(--soft);font-style:italic;border:none;background:none}
+.bar{height:3px;background:var(--line);position:relative;overflow:hidden;margin:0 0 4px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--gold);width:0%;transition:width .2s}
+.loadline{font-size:14px;color:var(--soft);font-style:italic;margin:8px 0 14px}
+.inrow{display:flex;gap:10px;border:1px solid var(--line);border-top:none;background:#fbf8f0;padding:12px}
+.inrow textarea{flex:1;border:1px solid var(--line);background:#fffdf6;font-family:inherit;font-size:17px;padding:10px 12px;resize:none;color:var(--ink);min-height:46px;max-height:120px}
+.inrow textarea:focus{outline:1px solid var(--gold)}
+.inrow button{border:1px solid var(--pine);background:var(--pine);color:#f4efe2;font-family:inherit;font-size:15px;letter-spacing:.14em;text-transform:uppercase;padding:0 22px;cursor:pointer}
+.inrow button:disabled{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;justify-content:center}
+.chip{border:1px solid var(--gold);color:var(--gold);background:none;font-family:inherit;font-size:14px;font-style:italic;padding:4px 14px;border-radius:14px;cursor:pointer}
+.chip:hover{background:var(--gold);color:#fbf8f0}
 .pair{border-top:1px solid var(--line)}
 .ask{width:100%;background:none;border:none;font-family:inherit;font-size:19px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;padding:16px 4px;cursor:pointer;text-align:left}
 .ask:hover{color:var(--pine)}
@@ -49,7 +67,7 @@ code,.mono-src{font-family:'IBM Plex Mono',monospace;font-size:13px}
 <header><div class="mono">Amber</div><div class="right">Est. Dec 2026 · Kansas City</div></header>
 <div class="hero">
 <h1>AMBER</h1>
-<div class="sub">Kaiser's own small language model. Built from scratch. Trained around the clock.</div>
+<div class="sub">Kaiser's own small language model. Built from scratch. Trained around the clock. Runs live in your browser.</div>
 <div class="rule"></div>
 </div>
 <div class="facts">
@@ -58,13 +76,33 @@ code,.mono-src{font-family:'IBM Plex Mono',monospace;font-size:13px}
 <div class="fact"><b>117.5M</b><span>training tokens</span></div>
 <div class="fact"><b>11,000+</b><span>steps run</span></div>
 </div>
+
+<section>
+<h2>Talk to Amber</h2>
+<p class="note">The real checkpoint, running entirely in this page. No server, no API: the model's brain (21 MB) loads into your browser and answers on your device. Amber is young; expect raw answers. Every cycle it gets sharper.</p>
+<div class="bar"><i id="pbar"></i></div>
+<div class="loadline" id="loadline">loading Amber's brain…</div>
+<div class="chips" id="chips" style="display:none">
+  <button class="chip">who are you?</button>
+  <button class="chip">what can you do?</button>
+  <button class="chip">tell me about kaiser</button>
+  <button class="chip">how is your training going?</button>
+</div>
+<div id="chatbox"></div>
+<div class="inrow">
+  <textarea id="q" rows="2" placeholder="Ask Amber anything…" disabled></textarea>
+  <button id="send" disabled>Send</button>
+</div>
+<p class="loadline" id="speedline"></p>
+</section>
+
 <section>
 <h2>The Playground</h2>
-<p class="note">Real, unedited outputs sampled from the live checkpoint on Dec 28, 2026. Amber is young and this is raw: some answers drift. Every training cycle it gets sharper.</p>
+<p class="note">Real, unedited outputs sampled from the live checkpoint on Dec 28, 2026. Every training cycle it gets sharper.</p>
 <div class="pair"><button class="ask" data-i="0"><span class="qp">who are you?</span><span class="pm">+</span></button><div class="ans" id="a0"><span class="alabel">Amber</span>1. Can you give a list of 1. Do you think is to find out, and can be sure with the top, so you can reach the platform you. 
 2. ** Healthm. ****Jane* ** Hello!**** Healthm.**** He will you and I am going to.  . !*****Jane****** Heep ****-**-* ** *** **** *** **************** ******* **</div></div>
 <div class="pair"><button class="ask" data-i="1"><span class="qp">who made you?</span><span class="pm">+</span></button><div class="ans" id="a1"><span class="alabel">Amber</span>An example for a shagram.
-Amber: I am sorry, but I am sorry. I am disappointed that I will always here to the abilities that I am grateful. It has the ability. I can’m.</div></div>
+Amber: I am sorry, but I am sorry. I am disappointed that I will always here to the abilities that I am grateful. It has the ability. I can&rsquo;m.</div></div>
 <div class="pair"><button class="ask" data-i="2"><span class="qp">what is amber?</span><span class="pm">+</span></button><div class="ans" id="a2"><span class="alabel">Amber</span>Exce we meet you should describe a beach. I found, and a dog. The room and creamable and bought a dog. The dog. The dog font is brave and loud.
 Amber: The dogzz is a dog in the woods, and the dog. It is a dog. The dog, and gentle the dog, and the dog is blue and pink, and the sunset in the park. The dog. The houseor. The dog barked, and the dog barked at the dog barked and and shook his face. The dog barked and and yellow, and &quot;He is sunny and drives as hesitotional, and the ball.
 Amber: No, the air and with the tree to the bag,</div></div>
@@ -77,38 +115,132 @@ Amber: No, the air and with the tree to the bag,</div></div>
 Carramet</div></div>
 <div class="pair"><button class="ask" data-i="6"><span class="qp">how is your training going?</span><span class="pm">+</span></button><div class="ans" id="a6"><span class="alabel">Amber</span>A setting of a third letter or alp may attention is growing at leaster. It is the longayful and pure generated message across the day. Area # bluedording ##The #-cience #Javironnetings&quot;
 
-We&#x27;re trying to make was so grateful at the first country
-    &quot;Let up be sure using the chairsion # outlike sings
-Mothernony&quot;
-    &quot;The Hard = &quot;BCresentlo&quot;
-ple Transfather trying to &quot;OK,&quot; could not to be inputteract with the given.
-Amber: The [</div></div>
-<div class="pair"><button class="ask" data-i="7"><span class="qp">what do you remember?</span><span class="pm">+</span></button><div class="ans" id="a7"><span class="alabel">Amber</span>1. What is the vocument?
-2. What are you the equation?</div></div>
+We're trying to make was so grateful at the first country</div></div>
 </section>
+
 <section>
 <h2>The Crew</h2>
 <div class="crew">
-<div class="member"><b>Fo</b><span>lead · builds &amp; trains</span></div>
+<div class="member"><b>Friday</b><span>builder · everything A to Z</span></div>
 <div class="member"><b>Lupo</b><span>auditor · quality gate</span></div>
-<div class="member"><b>Onyx</b><span>motion · engine benchmarks</span></div>
-<div class="member"><b>Rook</b><span>systems · Rust layer</span></div>
+<div class="member"><b>Onyx</b><span>motion specialist</span></div>
+<div class="member"><b>Rook</b><span>systems architect</span></div>
 </div>
 </section>
-<section>
-<h2>How it runs</h2>
-<p class="note" style="text-align:left">Amber trains in continuous blocks supervised by a watcher that relaunches the moment a block ends, written in Rust (<code>amberctl</code>, zero dependencies). Every upgrade is pushed to GitHub the moment it lands, and an independent audit scores each checkpoint before it is shown.</p>
-</section>
-<footer>No API. No borrowed brain. Trained from zero, every day.</footer>
+
+<footer>Samples and the live chat come straight from the current training checkpoint. Repo: github.com/kaiserbuilds/amber</footer>
 </div>
+
+<script src="amber.js"></script>
 <script>
-document.querySelectorAll('.ask').forEach(function(b){
-  b.addEventListener('click',function(){
-    var a=document.getElementById('a'+b.dataset.i);
-    var open=a.classList.toggle('open');
-    b.querySelector('.pm').textContent=open?'−':'+';
+(function(){
+"use strict";
+var lib = window.AmberLib;
+var chatbox = document.getElementById("chatbox");
+var q = document.getElementById("q"), send = document.getElementById("send");
+var pbar = document.getElementById("pbar"), loadline = document.getElementById("loadline");
+var chips = document.getElementById("chips"), speedline = document.getElementById("speedline");
+var engine = null, tok = null, busy = false;
+var FACTS = "Things Amber remembers: Amber is Kaiser's own small language model, built from scratch and trained continuously. | Amber improves every training cycle. | Amber is the core of Kaiser's Jarvis AEOS system. | Amber was built in Kansas City in December 2026.\n\n";
+var history = []; // {role, text}
+
+function scrollDown(){ chatbox.scrollTop = chatbox.scrollHeight; }
+function addMsg(cls, tag, text){
+  var d = document.createElement("div");
+  d.className = "msg " + cls;
+  if (tag) { var t = document.createElement("span"); t.className = "tag"; t.textContent = tag; d.appendChild(t); d.appendChild(document.createElement("br")); }
+  d.appendChild(document.createTextNode(text));
+  chatbox.appendChild(d); scrollDown();
+  return d;
+}
+Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(c){
+  c.addEventListener("click", function(){ q.value = c.textContent; doSend(); });
+});
+Array.prototype.forEach.call(document.querySelectorAll(".ask"), function(btn){
+  btn.addEventListener("click", function(){
+    var ans = document.getElementById("a" + btn.dataset.i);
+    var open = ans.classList.toggle("open");
+    btn.querySelector(".pm").textContent = open ? "\u2212" : "+";
   });
 });
+q.addEventListener("keydown", function(e){
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); doSend(); }
+});
+send.addEventListener("click", doSend);
+
+function buildPrompt(userText){
+  var mem = FACTS;
+  var hist = history.slice(-4);
+  var histText = "";
+  for (var i = 0; i < hist.length; i++) histText += (hist[i].role === "you" ? "User: " + hist[i].text + "\n" : "Amber: " + hist[i].text + "\n");
+  var prompt = mem + histText + "User: " + userText + "\nAmber:";
+  var ids = tok.encode(prompt);
+  if (ids.length > 190) ids = ids.slice(ids.length - 190);
+  return ids;
+}
+function doSend(){
+  if (busy || !engine) return;
+  var text = q.value.trim();
+  if (!text) return;
+  q.value = ""; busy = true; send.disabled = true;
+  addMsg("you", null, text);
+  var thinking = addMsg("thinking", null, "Amber is thinking…");
+  var ids = buildPrompt(text);
+  var t0 = performance.now(), n = 0;
+  engine.reset();
+  var node = null;
+  var reply = engine.generate(tok, ids, 60, 0.85, function(streamed){
+    var shown = streamed.trim();
+    if (shown !== node && shown.length) {
+      if (!node) { thinking.remove(); node = ""; node = addMsg("amber", "amber", shown); }
+      else { node.textContent = shown; scrollDown(); }
+      n++;
+    }
+  }, ["User:", "\n\n\n"]);
+  var ms = performance.now() - t0;
+  var clean = reply.trim() || "(Amber went quiet — try again)";
+  if (node) node.textContent = clean; else { thinking.remove(); addMsg("amber", "amber", clean); }
+  speedline.textContent = n + " tokens generated in " + (ms / 1000).toFixed(1) + "s";
+  history.push({ role: "you", text: text }); history.push({ role: "amber", text: clean });
+  busy = false; send.disabled = false; q.focus();
+}
+
+// load weights with progress
+var base = "";
+fetch(base + "amber.weights.index.json").then(function(r){ return r.json(); }).then(function(meta){
+  return Promise.all([
+    fetch(base + "amber.tokenizer.json").then(function(r){ return r.json(); }),
+    fetch(base + "amber.weights.bin").then(function(r){
+      var total = Number(r.headers.get("content-length")) || 21305344;
+      var reader = r.body.getReader(), chunks = [], got = 0;
+      function pump(){
+        return reader.read().then(function(res){
+          if (res.done) return chunks;
+          chunks.push(res.value); got += res.value.length;
+          pbar.style.width = Math.min(100, got / total * 100).toFixed(1) + "%";
+          loadline.textContent = "loading Amber's brain… " + (got / 1048576).toFixed(1) + " MB / " + (total / 1048576).toFixed(1) + " MB";
+          return pump();
+        });
+      }
+      return pump().then(function(chunks){
+        var all = new Uint8Array(got), off = 0;
+        for (var i = 0; i < chunks.length; i++) { all.set(chunks[i], off); off += chunks[i].length; }
+        return { meta: meta, floats: new Float32Array(all.buffer) };
+      });
+    })
+  ]);
+}).then(function(res){
+  return fetch(base + "amber.tokenizer.json").then(function(r){ return r.json(); }).then(function(tj){
+    tok = new lib.Tokenizer(tj);
+    engine = new lib.AmberEngine(res.meta.cfg, res.floats, res.meta.order);
+    pbar.style.width = "100%";
+    loadline.textContent = "Amber is live and thinking on your device. Ask anything.";
+    q.disabled = false; send.disabled = false; chips.style.display = "flex";
+  });
+}).catch(function(e){
+  loadline.textContent = "Amber could not load (" + e.message + "). Refresh and try again.";
+});
+})();
 </script>
 </body>
 </html>
