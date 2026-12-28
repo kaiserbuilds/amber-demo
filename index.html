@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amber — a small language model by Kaiser</title>
+<meta name="description" content="Amber is Kaiser's own small language model, built from scratch and trained continuously.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f2e8; --ink:#1c2419; --pine:#1f3d2b; --gold:#9a7b3f; --line:#d8d0bd; --soft:#6d6a5c;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:'EB Garamond',Georgia,serif;font-size:18px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+header{border-bottom:1px solid var(--line);padding:20px 0;display:flex;justify-content:space-between;align-items:baseline}
+.mono{font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--pine)}
+.right{font-size:13px;color:var(--soft);font-style:italic}
+.hero{padding:72px 0 48px;text-align:center}
+h1{font-size:64px;font-weight:500;letter-spacing:.06em;color:var(--pine)}
+.sub{font-style:italic;color:var(--soft);margin-top:10px;font-size:20px}
+.rule{width:64px;height:1px;background:var(--gold);margin:28px auto 0}
+.facts{display:flex;justify-content:center;gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:48px 0;flex-wrap:wrap}
+.fact{padding:18px 28px;text-align:center;border-right:1px solid var(--line)}
+.fact:last-child{border-right:none}
+.fact b{display:block;font-size:24px;color:var(--pine);font-weight:500}
+.fact span{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft)}
+h2{font-size:15px;letter-spacing:.28em;text-transform:uppercase;color:var(--pine);font-weight:600;margin-bottom:20px;text-align:center}
+section{padding:8px 0 48px}
+.note{font-style:italic;color:var(--soft);text-align:center;margin-bottom:28px}
+.pair{border-top:1px solid var(--line)}
+.ask{width:100%;background:none;border:none;font-family:inherit;font-size:19px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;padding:16px 4px;cursor:pointer;text-align:left}
+.ask:hover{color:var(--pine)}
+.pm{color:var(--gold);font-size:22px}
+.ans{display:none;padding:4px 4px 24px;color:#333c2e;white-space:pre-wrap;font-size:17px}
+.ans.open{display:block}
+.alabel{display:inline-block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);padding:2px 10px;border-radius:2px;margin-bottom:12px}
+.crew{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.member{background:var(--paper);padding:20px;text-align:center}
+.member b{display:block;color:var(--pine);letter-spacing:.08em;font-size:19px;font-weight:500}
+.member span{font-size:13px;color:var(--soft);font-style:italic}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;text-align:center;font-size:13px;color:var(--soft);font-style:italic}
+code,.mono-src{font-family:'IBM Plex Mono',monospace;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="mono">Amber</div><div class="right">Est. Dec 2026 · Kansas City</div></header>
+<div class="hero">
+<h1>AMBER</h1>
+<div class="sub">Kaiser's own small language model. Built from scratch. Trained around the clock.</div>
+<div class="rule"></div>
+</div>
+<div class="facts">
+<div class="fact"><b>5.3M</b><span>parameters</span></div>
+<div class="fact"><b>4,096</b><span>vocabulary</span></div>
+<div class="fact"><b>117.5M</b><span>training tokens</span></div>
+<div class="fact"><b>11,000+</b><span>steps run</span></div>
+</div>
+<section>
+<h2>The Playground</h2>
+<p class="note">Real, unedited outputs sampled from the live checkpoint on Dec 28, 2026. Amber is young and this is raw: some answers drift. Every training cycle it gets sharper.</p>
+<div class="pair"><button class="ask" data-i="0"><span class="qp">who are you?</span><span class="pm">+</span></button><div class="ans" id="a0"><span class="alabel">Amber</span>1. Can you give a list of 1. Do you think is to find out, and can be sure with the top, so you can reach the platform you. 
+2. ** Healthm. ****Jane* ** Hello!**** Healthm.**** He will you and I am going to.  . !*****Jane****** Heep ****-**-* ** *** **** *** **************** ******* **</div></div>
+<div class="pair"><button class="ask" data-i="1"><span class="qp">who made you?</span><span class="pm">+</span></button><div class="ans" id="a1"><span class="alabel">Amber</span>An example for a shagram.
+Amber: I am sorry, but I am sorry. I am disappointed that I will always here to the abilities that I am grateful. It has the ability. I can’m.</div></div>
+<div class="pair"><button class="ask" data-i="2"><span class="qp">what is amber?</span><span class="pm">+</span></button><div class="ans" id="a2"><span class="alabel">Amber</span>Exce we meet you should describe a beach. I found, and a dog. The room and creamable and bought a dog. The dog. The dog font is brave and loud.
+Amber: The dogzz is a dog in the woods, and the dog. It is a dog. The dog, and gentle the dog, and the dog is blue and pink, and the sunset in the park. The dog. The houseor. The dog barked, and the dog barked at the dog barked and and shook his face. The dog barked and and yellow, and &quot;He is sunny and drives as hesitotional, and the ball.
+Amber: No, the air and with the tree to the bag,</div></div>
+<div class="pair"><button class="ask" data-i="3"><span class="qp">tell me about kaiser</span><span class="pm">+</span></button><div class="ans" id="a3"><span class="alabel">Amber</span>As an introduction, who is an old attentral interests: What is the same legal value?</div></div>
+<div class="pair"><button class="ask" data-i="4"><span class="qp">what can you do?</span><span class="pm">+</span></button><div class="ans" id="a4"><span class="alabel">Amber</span>? 1. Can you excited do you think do to?
+2. Do is assocume. I read and paid on topicize computer us, and antiodration and commons?
+3. I have a straightfbit what way to. I have. Is it quickly.
+8. I can make it a great validable. Your okay, and I will be a great experience about I really knowled quickly. cannot be in someone&#x27;s memories. I am raining cats and nervous to a great too well at school. It&#x27;s a good, I will not be able to remember.</div></div>
+<div class="pair"><button class="ask" data-i="5"><span class="qp">hello, introduce yourself</span><span class="pm">+</span></button><div class="ans" id="a5"><span class="alabel">Amber</span>1. How does the given context?
+Carramet</div></div>
+<div class="pair"><button class="ask" data-i="6"><span class="qp">how is your training going?</span><span class="pm">+</span></button><div class="ans" id="a6"><span class="alabel">Amber</span>A setting of a third letter or alp may attention is growing at leaster. It is the longayful and pure generated message across the day. Area # bluedording ##The #-cience #Javironnetings&quot;
+
+We&#x27;re trying to make was so grateful at the first country
+    &quot;Let up be sure using the chairsion # outlike sings
+Mothernony&quot;
+    &quot;The Hard = &quot;BCresentlo&quot;
+ple Transfather trying to &quot;OK,&quot; could not to be inputteract with the given.
+Amber: The [</div></div>
+<div class="pair"><button class="ask" data-i="7"><span class="qp">what do you remember?</span><span class="pm">+</span></button><div class="ans" id="a7"><span class="alabel">Amber</span>1. What is the vocument?
+2. What are you the equation?</div></div>
+</section>
+<section>
+<h2>The Crew</h2>
+<div class="crew">
+<div class="member"><b>Fo</b><span>lead · builds &amp; trains</span></div>
+<div class="member"><b>Lupo</b><span>auditor · quality gate</span></div>
+<div class="member"><b>Onyx</b><span>motion · engine benchmarks</span></div>
+<div class="member"><b>Rook</b><span>systems · Rust layer</span></div>
+</div>
+</section>
+<section>
+<h2>How it runs</h2>
+<p class="note" style="text-align:left">Amber trains in continuous blocks supervised by a watcher that relaunches the moment a block ends, written in Rust (<code>amberctl</code>, zero dependencies). Every upgrade is pushed to GitHub the moment it lands, and an independent audit scores each checkpoint before it is shown.</p>
+</section>
+<footer>No API. No borrowed brain. Trained from zero, every day.</footer>
+</div>
+<script>
+document.querySelectorAll('.ask').forEach(function(b){
+  b.addEventListener('click',function(){
+    var a=document.getElementById('a'+b.dataset.i);
+    var open=a.classList.toggle('open');
+    b.querySelector('.pm').textContent=open?'−':'+';
+  });
+});
+</script>
+</body>
+</html>
